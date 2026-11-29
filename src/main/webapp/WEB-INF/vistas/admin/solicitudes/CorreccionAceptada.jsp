@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Detalle del peritaje | SAGP</title>
+    <title>Corrección Habilitada | SAGP</title>
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -24,7 +24,7 @@
         </jsp:include>
     </aside>
 
-    <!--Izquierdo-->
+    <!--Derecho-->
     <main class="fondo-crema" style="flex: 1">
 
         <div class="p-3 bg-white row">
@@ -42,7 +42,7 @@
 
         <div class="px-4 my-4">
             <h3 class="texto">Corrección Habilitada</h3>
-            <p class="texto-dorado">SOL-2026-0148 · Acción del administrador</p>
+            <p class="texto-dorado">${solicitud != null ? solicitud.folio : 'SOL-2026-0148'} · Acción del administrador</p>
         </div>
 
         <div class="px-4 my-4">
