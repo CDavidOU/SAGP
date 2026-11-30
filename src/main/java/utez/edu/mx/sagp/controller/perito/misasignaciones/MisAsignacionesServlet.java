@@ -22,7 +22,7 @@ public class MisAsignacionesServlet extends HttpServlet {
         int idPerito = SesionPerito.obtenerIdPerito(request);
 
         request.setAttribute("perfil", perfilService.obtenerPerfil(idPerito));
-        request.setAttribute("asignaciones", asignacionesService.listarEnProceso(idPerito));
+        request.setAttribute("asignaciones", asignacionesService.listarTodas(idPerito));
         request.setAttribute("enProceso", asignacionesService.contarEnProceso(idPerito));
         request.setAttribute("entregados", asignacionesService.contarDictamenesEntregados(idPerito));
 
