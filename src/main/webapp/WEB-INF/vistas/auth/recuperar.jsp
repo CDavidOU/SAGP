@@ -78,7 +78,13 @@
           Te enviaremos un enlace para crear una nueva contraseña.
         </p>
 
-        <form>
+        <% if (request.getAttribute("error") != null) { %>
+        <div class="alert alert-warning py-2" role="alert">
+          <%= request.getAttribute("error") %>
+        </div>
+        <% } %>
+
+        <form action="${pageContext.request.contextPath}/recuperar" method="post">
           <div class="mb-3">
             <label for="correo" class="form-label">
               Correo electrónico
@@ -90,14 +96,13 @@
                     id="correo"
                     name="correo"
                     placeholder="nombre@institucion.gob.mx"
-                    autocomplete="email">
+                    autocomplete="email"
+                    required>
           </div>
 
-          <a
-                  class="btn auth-submit-button w-100 d-flex align-items-center justify-content-center text-decoration-none"
-                  href="${pageContext.request.contextPath}/correo-enviado">
+          <button type="submit" class="btn auth-submit-button w-100">
             Enviar enlace
-          </a>
+          </button>
         </form>
 
         <a

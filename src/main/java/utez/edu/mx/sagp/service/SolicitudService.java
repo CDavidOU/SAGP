@@ -1,6 +1,6 @@
 package utez.edu.mx.sagp.service;
 
-import utez.edu.mx.sagp.dao.SolicitudDao;
+import utez.edu.mx.sagp.dao.admin.solicitud.SolicitudDao;
 import utez.edu.mx.sagp.model.Solicitud;
 import java.util.List;
 

@@ -75,12 +75,20 @@
                 <h2 class="form-title">Crear nueva contraseña</h2>
 
                 <p class="form-description">
-                    Elige una contraseña nueva para recuperar el acceso a tu cuenta.
+                    Elige una contraseña nueva de al menos 8 caracteres para recuperar el acceso a tu cuenta.
                 </p>
 
-                <form>
+                <% if (request.getAttribute("error") != null) { %>
+                <div class="alert alert-warning py-2" role="alert">
+                    <%= request.getAttribute("error") %>
+                </div>
+                <% } %>
+
+                <form action="${pageContext.request.contextPath}/restablecer" method="post">
+                    <input type="hidden" name="token" value="${token}">
+
                     <div class="mb-3">
-                        <label for="nueva" class="form-label">
+                        <label for="contrasena" class="form-label">
                             Nueva contraseña
                         </label>
 
@@ -88,23 +96,24 @@
                             <input
                                     type="password"
                                     class="form-control"
-                                    id="nueva"
-                                    name="nueva"
-                                    placeholder="Escribe tu nueva contraseña"
-                                    autocomplete="new-password">
+                                    id="contrasena"
+                                    name="contrasena"
+                                    placeholder="Mínimo 8 caracteres"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required>
 
                             <button
                                     class="password-toggle"
                                     type="button"
                                     aria-label="Mostrar contraseña"
-                                    data-toggle-password="nueva">
-                                ◉
+                                    data-toggle-password="contrasena">
                             </button>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label for="confirmar" class="form-label">
+                        <label for="confirmarContrasena" class="form-label">
                             Confirmar contraseña
                         </label>
 
@@ -112,22 +121,23 @@
                             <input
                                     type="password"
                                     class="form-control"
-                                    id="confirmar"
-                                    name="confirmar"
+                                    id="confirmarContrasena"
+                                    name="confirmarContrasena"
                                     placeholder="Escribe nuevamente la contraseña"
-                                    autocomplete="new-password">
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required>
 
                             <button
                                     class="password-toggle"
                                     type="button"
                                     aria-label="Mostrar contraseña"
-                                    data-toggle-password="confirmar">
-                                ◉
+                                    data-toggle-password="confirmarContrasena">
                             </button>
                         </div>
                     </div>
 
-                    <button type="button" class="btn auth-submit-button w-100">
+                    <button type="submit" class="btn auth-submit-button w-100">
                         Guardar nueva contraseña
                     </button>
                 </form>

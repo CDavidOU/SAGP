@@ -8,12 +8,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import utez.edu.mx.sagp.dao.admin.asignacionmanual.AsignacionManualDao;
 import utez.edu.mx.sagp.model.admin.asignacionmanual.AsignacionManualModel;
-import utez.edu.mx.sagp.model.peritos.Perito;
+import utez.edu.mx.sagp.model.admin.asignacionmanual.PeritoDisponibleModel;
 import utez.edu.mx.sagp.service.admin.asignacionmanual.AsignacionManualService;
 import utez.edu.mx.sagp.utils.ConexionDB;
 
-import javax.naming.InitialContext;
-import javax.sql.DataSource;
 import java.io.IOException;
 import java.sql.Connection;
 import java.util.List;
@@ -29,10 +27,10 @@ public class AsignacionManualServlet extends HttpServlet {
             estado = "POR_ASIGNAR_Y_EN_PROCESO";
         }
 
-        try(Connection conn = ConexionDB.getConnection()){
+        try (Connection conn = ConexionDB.getConnection()) {
             AsignacionManualService service = new AsignacionManualService(new AsignacionManualDao(conn));
             List<AsignacionManualModel> solicitudes = service.obtenerSolicitudesFiltradas(q, estado);
-            List<Perito> peritos = service.obtenerPeritosDisponibles();
+            List<PeritoDisponibleModel> peritos = service.obtenerPeritosDisponibles();
 
             HttpSession session = request.getSession(false);
             if (session != null) {
@@ -54,13 +52,13 @@ public class AsignacionManualServlet extends HttpServlet {
             request.setAttribute("estadoSeleccionado", estado);
 
             request.getRequestDispatcher("/WEB-INF/vistas/admin/asignacion/AsignacionManual.jsp").forward(request, response);
-        }catch (Exception e){
-            throw  new ServletException("Error al cargar asignación manual", e);
+        } catch (Exception e) {
+            throw new ServletException("Error al cargar asignación manual", e);
         }
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException{
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession();
 
         try {
@@ -73,25 +71,17 @@ public class AsignacionManualServlet extends HttpServlet {
             int idPerito = Integer.parseInt(request.getParameter("idPerito"));
             String motivo = request.getParameter("motivoReasignacion");
 
-            try (Connection conn = ConexionDB.getConnection()){
+            try (Connection conn = ConexionDB.getConnection()) {
                 AsignacionManualService service = new AsignacionManualService(new AsignacionManualDao(conn));
                 service.procesarAsignacionManual(idSolicitud, idPerito, idUsuario, motivo);
-                session.setAttribute("mensaje", "Asignación manual guardada correctamente.");
+                session.setAttribute("mensajeFlash", "Asignación manual guardada correctamente.");
             }
-        } catch (IllegalArgumentException | IllegalStateException ex){
-            session.setAttribute("error", ex.getMessage());
-        }catch (Exception e){
-            session.setAttribute("error", "Ocurrió un error al guardar la asignación.");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            session.setAttribute("errorFlash", ex.getMessage());
+        } catch (Exception e) {
+            session.setAttribute("errorFlash", "Ocurrió un error al guardar la asignación.");
         }
 
-        response.sendRedirect(request.getContextPath() + "/asignaciones-manuales");
-
+        response.sendRedirect(request.getContextPath() + "/asignacionManual");
     }
-
-    /*@Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-
-        request.getRequestDispatcher("/WEB-INF/vistas/admin/peritos/AsignacionManual.jsp").forward(request, response);
-
-    }*/
 }

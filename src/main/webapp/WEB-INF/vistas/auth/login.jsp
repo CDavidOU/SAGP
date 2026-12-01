@@ -11,7 +11,9 @@
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
-  <link href="${pageContext.request.contextPath}/assets/css/estilos.css" rel="stylesheet">
+  <link
+          href="${pageContext.request.contextPath}/assets/css/estilos.css"
+          rel="stylesheet">
 </head>
 <body>
 <main class="auth-page container-fluid p-0">
@@ -78,8 +80,19 @@
           Ingresa con tu cuenta institucional. Tu perfil determina
           las funciones disponibles.
         </p>
+        <% if (request.getAttribute("mensaje") != null) { %>
+        <div class="alert alert-success py-2" role="alert">
+          <%= request.getAttribute("mensaje") %>
+        </div>
+        <% } %>
 
-        <form>
+        <% if (request.getAttribute("error") != null) { %>
+        <div class="alert alert-warning py-2" role="alert">
+          <%= request.getAttribute("error") %>
+        </div>
+        <% } %>
+
+        <form action="${pageContext.request.contextPath}/login" method="post">
           <div class="mb-3">
             <label for="correo" class="form-label">
               Correo electrónico
@@ -90,8 +103,10 @@
                     class="form-control"
                     id="correo"
                     name="correo"
+                    value="${correoIngresado}"
                     placeholder="nombre@institucion.gob.mx"
-                    autocomplete="username">
+                    autocomplete="username"
+                    required>
           </div>
 
           <div class="mb-3">
@@ -106,7 +121,8 @@
                       id="contrasena"
                       name="contrasena"
                       placeholder="Ingresa tu contraseña"
-                      autocomplete="current-password">
+                      autocomplete="current-password"
+                      required>
 
               <button
                       class="password-toggle btn btn-secundario"
@@ -117,20 +133,14 @@
             </div>
           </div>
 
-          <button type="button" class="btn btn-primario w-100">
+          <button type="submit" class="btn btn-primario w-100">
             Iniciar sesión
           </button>
         </form>
-        <div class="d-grid gap-2 mt-3">
-          <a class="btn btn-primario py-2" href="${pageContext.request.contextPath}/admin/peritos">
-            Ingresar como administrador
-          </a>
-          <a class="btn btn-secundario py-2" href="${pageContext.request.contextPath}/perito/asignaciones">
-            Ingresar como perito
-          </a>
-        </div>
 
-        <a class="forgot-link" href="${pageContext.request.contextPath}/recuperar">
+        <a
+                class="forgot-link"
+                href="${pageContext.request.contextPath}/recuperar">
           Olvidé mi contraseña
         </a>
 

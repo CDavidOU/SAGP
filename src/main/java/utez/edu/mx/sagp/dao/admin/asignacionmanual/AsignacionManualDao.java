@@ -1,7 +1,7 @@
 package utez.edu.mx.sagp.dao.admin.asignacionmanual;
 
 import utez.edu.mx.sagp.model.admin.asignacionmanual.AsignacionManualModel;
-import utez.edu.mx.sagp.model.peritos.Perito;
+import utez.edu.mx.sagp.model.admin.asignacionmanual.PeritoDisponibleModel;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -34,11 +34,12 @@ public class AsignacionManualDao {
 
         List<Object> params = new ArrayList<>();
 
-        if ("POR_ASIGNAR".equalsIgnoreCase(estadoFiltro) || "EN_PROCESO".equalsIgnoreCase(estadoFiltro)) {
-            sql.append("AND UPPER(s.ESTADO) = ? ");
-            params.add(estadoFiltro.toUpperCase());
+        if ("Pendiente".equalsIgnoreCase(estadoFiltro) || "POR_ASIGNAR".equalsIgnoreCase(estadoFiltro)) {
+            sql.append("AND s.ESTADO IN ('Pendiente', 'Sin candidatos') ");
+        } else if ("En actuación".equalsIgnoreCase(estadoFiltro) || "EN_PROCESO".equalsIgnoreCase(estadoFiltro)) {
+            sql.append("AND s.ESTADO = 'En actuación' ");
         } else {
-            sql.append("AND UPPER(s.ESTADO) IN ('POR_ASIGNAR', 'EN_PROCESO') ");
+            sql.append("AND s.ESTADO IN ('Pendiente', 'Sin candidatos', 'En actuación') ");
         }
 
         if (termino != null && !termino.isBlank()) {
@@ -116,18 +117,18 @@ public class AsignacionManualDao {
         return null;
     }
 
-    public List<Perito> listarPeritosDisponibles() throws SQLException {
+    public List<PeritoDisponibleModel> listarPeritosDisponibles() throws SQLException {
         String sql = "SELECT p.ID_PERITO, p.ID_ESPECIALIDAD, p.NUMERO_CEDULA, p.DISPONIBLE, p.CARGA_ACTIVA, u.CORREO " +
                 "FROM PERITOS p " +
                 "JOIN USUARIOS u ON p.ID_USUARIO = u.ID_USUARIO " +
                 "WHERE p.DISPONIBLE = 1 AND u.ACTIVO = 1 " +
                 "ORDER BY p.ID_PERITO ASC";
 
-        List<Perito> peritos = new ArrayList<>();
+        List<PeritoDisponibleModel> peritos = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                Perito p = new Perito();
+                PeritoDisponibleModel p = new PeritoDisponibleModel();
                 p.setIdPerito(rs.getInt("ID_PERITO"));
                 p.setIdEspecialidad(rs.getInt("ID_ESPECIALIDAD"));
                 p.setNumeroCedula(rs.getString("NUMERO_CEDULA"));
@@ -140,7 +141,7 @@ public class AsignacionManualDao {
         return peritos;
     }
 
-    public Perito obtenerPeritoPorId(int idPerito) throws SQLException {
+    public PeritoDisponibleModel obtenerPeritoPorId(int idPerito) throws SQLException {
         String sql = "SELECT p.ID_PERITO, p.ID_ESPECIALIDAD, p.NUMERO_CEDULA, p.DISPONIBLE, p.CARGA_ACTIVA, u.CORREO " +
                 "FROM PERITOS p " +
                 "JOIN USUARIOS u ON p.ID_USUARIO = u.ID_USUARIO " +
@@ -150,7 +151,7 @@ public class AsignacionManualDao {
             ps.setInt(1, idPerito);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    Perito p = new Perito();
+                    PeritoDisponibleModel p = new PeritoDisponibleModel();
                     p.setIdPerito(rs.getInt("ID_PERITO"));
                     p.setIdEspecialidad(rs.getInt("ID_ESPECIALIDAD"));
                     p.setNumeroCedula(rs.getString("NUMERO_CEDULA"));
@@ -221,7 +222,7 @@ public class AsignacionManualDao {
             }
 
             try (PreparedStatement ps = conn.prepareStatement(
-                    "UPDATE SOLICITUDES SET ESTADO = 'EN_PROCESO' WHERE ID_SOLICITUD = ? AND UPPER(ESTADO) = 'POR_ASIGNAR'")) {
+                    "UPDATE SOLICITUDES SET ESTADO = 'En actuación' WHERE ID_SOLICITUD = ? AND ESTADO IN ('Pendiente', 'Sin candidatos')")) {
                 ps.setInt(1, idSolicitud);
                 ps.executeUpdate();
             }

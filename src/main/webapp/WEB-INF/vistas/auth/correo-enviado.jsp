@@ -75,24 +75,24 @@
                 <h2 class="form-title">Revisa tu correo</h2>
 
                 <p class="form-description">
-                    Si el correo corresponde a una cuenta registrada,
-                    recibirás instrucciones para crear una nueva contraseña.
+                    Si <strong>${correoDestino}</strong> corresponde a una cuenta registrada,
+                    recibirás un enlace en tu bandeja de entrada para crear una nueva contraseña (válido por 15 minutos).
                 </p>
 
                 <a
                         class="btn auth-submit-button w-100 d-flex align-items-center justify-content-center text-decoration-none"
-                        href="${pageContext.request.contextPath}/restablecer">
-                    Continuar a restablecer contraseña
-                </a>
-
-                <a
-                        class="forgot-link"
                         href="${pageContext.request.contextPath}/login">
                     Volver al inicio de sesión
                 </a>
 
+                <a
+                        class="forgot-link"
+                        href="${pageContext.request.contextPath}/recuperar">
+                    Intentar con otro correo
+                </a>
+
                 <p class="form-footer">
-                    Si no recibes el mensaje, revisa también la carpeta de correo no deseado.
+                    Si no recibes el mensaje, revisa también la carpeta de correo no deseado (Spam).
                 </p>
             </div>
         </section>

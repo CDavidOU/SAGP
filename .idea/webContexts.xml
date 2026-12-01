@@ -3,6 +3,7 @@
   <component name="WebContextManager">
     <option name="state">
       <map>
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/vistas/auth/login.jsp" value="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/vistas/auth" />
         <entry key="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/vistas/dashboard.jsp" value="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/vistas" />
       </map>
     </option>

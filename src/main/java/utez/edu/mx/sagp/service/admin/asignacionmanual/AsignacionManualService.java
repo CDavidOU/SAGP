@@ -2,7 +2,7 @@ package utez.edu.mx.sagp.service.admin.asignacionmanual;
 
 import utez.edu.mx.sagp.dao.admin.asignacionmanual.AsignacionManualDao;
 import utez.edu.mx.sagp.model.admin.asignacionmanual.AsignacionManualModel;
-import utez.edu.mx.sagp.model.peritos.Perito;
+import utez.edu.mx.sagp.model.admin.asignacionmanual.PeritoDisponibleModel;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -22,7 +22,7 @@ public class AsignacionManualService {
         return dao.buscarSolicitudes(termino, estadoNormalizado);
     }
 
-    public List<Perito> obtenerPeritosDisponibles() throws SQLException {
+    public List<PeritoDisponibleModel> obtenerPeritosDisponibles() throws SQLException {
         return dao.listarPeritosDisponibles();
     }
 
@@ -32,11 +32,11 @@ public class AsignacionManualService {
         if (solicitud == null) {
             throw new IllegalArgumentException("La solicitud seleccionada no existe.");
         }
-        if ("FINALIZADA".equalsIgnoreCase(solicitud.getEstado())) {
+        if ("Finalizada".equalsIgnoreCase(solicitud.getEstado())) {
             throw new IllegalStateException("Las solicitudes finalizadas se consultan en el historial; no se reasignan.");
         }
 
-        Perito perito = dao.obtenerPeritoPorId(idPerito);
+        PeritoDisponibleModel perito = dao.obtenerPeritoPorId(idPerito);
         if (perito == null || perito.getDisponible() != 1) {
             throw new IllegalArgumentException("El perito seleccionado no existe o no está disponible.");
         }
@@ -50,7 +50,6 @@ public class AsignacionManualService {
         }
 
         boolean esReasignacion = solicitud.isTienePerito();
-        String tipo = esReasignacion ? "REASIGNACION_MANUAL" : "ASIGNACION_MANUAL";
         String motivoLimpio = null;
 
         if (esReasignacion) {
@@ -64,7 +63,7 @@ public class AsignacionManualService {
                 idPerito,
                 solicitud.getIdPeritoActual(),
                 idAdmin,
-                tipo,
+                "Manual",
                 motivoLimpio
         );
     }

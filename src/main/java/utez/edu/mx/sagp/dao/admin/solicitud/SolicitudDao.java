@@ -1,4 +1,4 @@
-package utez.edu.mx.sagp.dao;
+package utez.edu.mx.sagp.dao.admin.solicitud;
 
 import utez.edu.mx.sagp.model.Solicitud;
 import java.util.ArrayList;
