@@ -11,8 +11,9 @@ import utez.edu.mx.sagp.utils.SesionPerito;
 import java.io.IOException;
 
 /**
- * GET  /perfil muestra los datos del perito.
- * POST /perfil guarda correo y teléfono.
+ * GET  /perfil: muestra los datos del perito.
+ * GET  /perfil?cambiar=1 :además abre el cuadro de "Cambiar contraseña".
+ * POST /perfil : guarda correo y teléfono.
  */
 @WebServlet(name = "perfil", value = "/perfil")
 public class PerfilServlet extends HttpServlet {
@@ -21,6 +22,9 @@ public class PerfilServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("perfil", perfilService.obtenerPerfil(SesionPerito.obtenerIdPerito(req)));
+        if ("1".equals(req.getParameter("cambiar"))) {
+            req.setAttribute("mostrarContrasena", true);
+        }
         req.getRequestDispatcher("/WEB-INF/vistas/perito/mi-perfil.jsp").forward(req, resp);
     }
 
@@ -35,7 +39,7 @@ public class PerfilServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/actualizadoCorrectamente");
         } catch (IllegalArgumentException e) {
 
-            // Se regresa al formulario con el mensaje y con lo que el usuario escribio
+            // Se regresa al formulario con el mensaje y con lo que el usuario escribió.
             req.setAttribute("error", e.getMessage());
             req.setAttribute("correoEscrito", correo);
             req.setAttribute("telefonoEscrito", telefono);

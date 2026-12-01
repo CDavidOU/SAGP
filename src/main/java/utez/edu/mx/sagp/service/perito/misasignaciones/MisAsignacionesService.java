@@ -26,7 +26,22 @@ public class MisAsignacionesService {
         return enProceso;
     }
 
+    /**
+     * TODAS las asignaciones del perito (en proceso y entregadas), para la tabla de "Mis asignaciones".
+     * Marca cada una como entregada si ya tiene dictamen.
+     */
+    public List<AsignacionPerito> listarTodas(int idPerito) {
+        validarId(idPerito);
+        List<AsignacionPerito> todas = asignacionesDao.findByPerito(idPerito);
+        for (AsignacionPerito a : todas) {
+            a.setEntregado(dictamenDao.findBySolicitudYPerito(a.getIdSolicitud(), idPerito) != null);
+        }
+        return todas;
+    }
+
+
     public int contarEnProceso(int idPerito) {
+
         return listarEnProceso(idPerito).size();
     }
 

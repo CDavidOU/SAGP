@@ -24,7 +24,7 @@
 
         <div class="p-3 bg-white row">
             <div class="col-8">
-                <p class="mb-0">Gestión y asignación de peritos judiciales</p>
+                <p class="texto-gris mb-0">Gestión y asignación de peritos judiciales</p>
             </div>
             <div class="col-4">
                 <p class="texto-verde fw-bold mb-1">Perito/Morelos</p>
@@ -32,15 +32,14 @@
         </div>
 
         <div class="px-4 my-4">
-            <p class="texto-verde fw-bold text-uppercase mb-1" style="font-size: 0.75rem;">Perito / Morelos</p>
-            <h2 class="fw-bold">Peritaje terminado</h2>
+            <h2 class="fw-bold texto-verde">Peritaje terminado</h2>
             <p class="texto-dorado"><c:out value="${caso.folio}"/> · Dictamen final recibido.</p>
         </div>
 
         <div class="px-4 mb-4">
-            <div class="alert alerta-verde p-3" role="status">
+            <div class="alert alerta-verde p-3 shadow" role="status">
                 <h5 class="fw-bold mb-1">Entrega bloqueada para edición</h5>
-                <p class="mb-0">Para corregir, solicite autorización al administrador.</p>
+                <p class="mb-0 text-muted" style="font-size: 0.95rem;">Para corregir, solicite autorización al administrador.</p>
             </div>
         </div>
 
@@ -48,14 +47,14 @@
             <div class="card shadow border-0 rounded-3 bg-white">
                 <div class="card-body">
                     <span class="badge badge-proceso rounded-pill mb-3"><c:out value="${dictamen.estadoRevision}"/></span>
-                    <h5 class="fw-bold mb-3" id="nombreDictamen"><c:out value="${dictamen.nombreArchivo}"/></h5>
+                    <h5 class="fw-bold texto-verde mb-3" id="nombreDictamen"><c:out value="${dictamen.nombreArchivo}"/></h5>
                     <p class="texto small mb-0">Inicio</p>
-                    <p class="fw-semibold">${caso.fechaAsignacionTexto}</p>
+                    <p class="fw-semibold texto-gris">${caso.fechaAsignacionTexto}</p>
                     <p class="texto small mb-0">Término</p>
-                    <p class="fw-semibold" id="terminoDictamen">${dictamen.fechaEntregaTexto}</p>
+                    <p class="fw-semibold texto-gris" id="terminoDictamen">${dictamen.fechaEntregaTexto}</p>
                     <c:if test="${not empty dictamen.observacionesPerito}">
                         <p class="texto small mb-0">Observaciones</p>
-                        <p class="fw-semibold"><c:out value="${dictamen.observacionesPerito}"/></p>
+                        <p class="fw-semibold texto-gris"><c:out value="${dictamen.observacionesPerito}"/></p>
                     </c:if>
                     <p class="texto">Registrado al marcar el peritaje como terminado.</p>
                     <div class="d-flex flex-wrap gap-2">
@@ -70,7 +69,7 @@
         </div>
 
         <div class="px-4 pb-4">
-            <a href="${pageContext.request.contextPath}/perito/asignaciones" class="btn btn-secundario">Volver a mis casos</a>
+            <a href="${pageContext.request.contextPath}/perito/asignaciones" class="btn btn-secundario">Volver a mis asignaciones</a>
         </div>
     </main>
 </div>

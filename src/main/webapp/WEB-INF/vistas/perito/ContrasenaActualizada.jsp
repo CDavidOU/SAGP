@@ -1,10 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Detalle del caso</title>
+    <title>Contraseña actualizada | SAGP</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/estilos.css">
@@ -15,30 +16,38 @@
     <!-- Izquierdo -->
     <aside class="menu d-flex flex-column border-end" style="width:250px; height: 100vh; position: sticky; top: 0;">
         <jsp:include page="/WEB-INF/vistas/sidebarPerito.jsp">
-            <jsp:param name="seccionActiva" value="asignaciones" />
+            <jsp:param name="seccionActiva" value="perfil"/>
         </jsp:include>
     </aside>
 
-    <main class="bg-white"  style="flex: 1;">
+    <!-- Derecha -->
+    <main class="fondo-crema" style="flex: 1;">
+
         <div class="p-3 bg-white row">
             <div class="col-8">
-                <p class="mb-0">Gestión y asignación de peritos judiciales</p>
+                <p class="texto-gris mb-0">Gestión y asignación de peritos judiciales</p>
             </div>
             <div class="col-4">
                 <p class="texto-verde fw-bold mb-1">Perito/Morelos</p>
             </div>
         </div>
 
+        <!-- Titulos -->
         <div class="px-4 my-4">
-            <p class="texto-verde fw-bold text-uppercase mb-1" style="font-size: 0.75rem;">Perito / Morelos</p>
-            <h2 class="fw-bold">Contraseña actualizada</h2>
+            <h2 class="fw-bold texto-verde">Contraseña actualizada</h2>
             <p class="texto-dorado">Usa tu nueva contraseña en el siguiente inicio de sesión.</p>
-            <a href="${pageContext.request.contextPath}/perfil" class="btn btn-primario">Volver a mi perfil</a>
         </div>
 
-
+        <div class="px-4 mb-4">
+            <div class="alert alerta-verde p-3 shadow" role="status">
+                <h5 class="fw-bold mb-1">Cambio realizado</h5>
+                <p class="mb-0 text-muted" style="font-size: 0.95rem;">Tu contraseña se cambió correctamente.</p>
+            </div>
+            <div class="py-2">
+                <a href="${pageContext.request.contextPath}/perfil" class="btn btn-primario">Volver a mi perfil</a>
+            </div>
+        </div>
     </main>
-
 </div>
 </body>
 </html>

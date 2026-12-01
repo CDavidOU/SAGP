@@ -30,6 +30,9 @@ public class AsignacionPerito {
     private String especialidad;
     private String municipio;
 
+    // Calculado por el service: true si ya tiene dictamen entregado
+    private boolean entregado;
+
     public AsignacionPerito() {
 
     }
@@ -161,6 +164,14 @@ public class AsignacionPerito {
 
     public void setMunicipio(String municipio) {
         this.municipio = municipio;
+    }
+
+    public boolean isEntregado() {
+        return entregado;
+    }
+
+    public void setEntregado(boolean entregado) {
+        this.entregado = entregado;
     }
 
     // ---- Textos listos----
