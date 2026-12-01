@@ -10,6 +10,7 @@ import utez.edu.mx.sagp.dao.admin.asignacionmanual.AsignacionManualDao;
 import utez.edu.mx.sagp.model.admin.asignacionmanual.AsignacionManualModel;
 import utez.edu.mx.sagp.model.peritos.Perito;
 import utez.edu.mx.sagp.service.admin.asignacionmanual.AsignacionManualService;
+import utez.edu.mx.sagp.utils.ConexionDB;
 
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
@@ -20,19 +21,6 @@ import java.util.List;
 @WebServlet(name = "AsignacionManual", value = "/asignacionManual")
 public class AsignacionManualServlet extends HttpServlet {
 
-    private DataSource dataSource;
-
-    @Override
-    public void init() throws ServletException {
-        try {
-            InitialContext ctx = new InitialContext();
-            // Revisa el nombre JNDI configurado en tu servidor (ej. java:comp/env/jdbc/sagp)
-            this.dataSource = (DataSource) ctx.lookup("java:comp/env/jdbc/sagp");
-        } catch (Exception e) {
-            throw new ServletException("Error al obtener el DataSource", e);
-        }
-    }
-
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String q = request.getParameter("q");
@@ -41,7 +29,7 @@ public class AsignacionManualServlet extends HttpServlet {
             estado = "POR_ASIGNAR_Y_EN_PROCESO";
         }
 
-        try(Connection conn = dataSource.getConnection()){
+        try(Connection conn = ConexionDB.getConnection()){
             AsignacionManualService service = new AsignacionManualService(new AsignacionManualDao(conn));
             List<AsignacionManualModel> solicitudes = service.obtenerSolicitudesFiltradas(q, estado);
             List<Perito> peritos = service.obtenerPeritosDisponibles();
@@ -85,7 +73,7 @@ public class AsignacionManualServlet extends HttpServlet {
             int idPerito = Integer.parseInt(request.getParameter("idPerito"));
             String motivo = request.getParameter("motivoReasignacion");
 
-            try (Connection conn = dataSource.getConnection()){
+            try (Connection conn = ConexionDB.getConnection()){
                 AsignacionManualService service = new AsignacionManualService(new AsignacionManualDao(conn));
                 service.procesarAsignacionManual(idSolicitud, idPerito, idUsuario, motivo);
                 session.setAttribute("mensaje", "Asignación manual guardada correctamente.");
