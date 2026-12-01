@@ -1,4 +1,4 @@
-ca<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
   <%@ page import="java.util.List" %>
   <%@ page import="utez.edu.mx.sagp.model.admin.CargaTrabajo" %>
   <%@ page import="utez.edu.mx.sagp.model.perito.Perito" %>
@@ -44,12 +44,12 @@ ca<%@ page contentType="text/html;charset=UTF-8" language="java" %>
         </div>
       </div>
 
-      <div class="px-4 my-4">
-        <div class="texto-verde fw-semibold mb-3">DISTRIBUCIÓN ESTATAL</div>
+      <div class="p-5 flex-grow-1">
+        <small class="texto-verde fw-bold" style="font-size: 0.75rem;">DISTRIBUCIÓN ESTATAL</small>
 
-        <h1 class="fw-bold texto mb-2">Carga de trabajo</h1>
+        <h2 class="texto">Carga de trabajo</h2>
 
-        <p class="texto-muted mb-4">
+        <p class="texto-dorado">
           La asignación compara peritos activos con la materia y especialidad requeridas.
         </p>
 

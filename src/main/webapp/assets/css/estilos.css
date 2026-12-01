@@ -160,10 +160,64 @@ body { color: var(--muted); }
 }
 
 /* =========================================
+   TARJETAS Y TABLAS UNIFICADAS (Estilo Peritos)
+========================================= */
+.panel-peritos {
+    background-color: var(--fondo-primario);
+    border: 1px solid #ECEEEB;
+    border-radius: 16px;
+}
+
+.tabla-peritos {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+.tabla-peritos thead th {
+    background-color: #F4F5F4;
+    color: #2B2E2B;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    padding: 13px 16px;
+    border-top: 1px solid #F0F1EF;
+    border-bottom: 1px solid #ECEEEB;
+}
+
+.tabla-peritos thead th:first-child {
+    border-top-left-radius: 8px;
+}
+
+.tabla-peritos thead th:last-child {
+    border-top-right-radius: 8px;
+}
+
+.tabla-peritos tbody td {
+    padding: 15px 16px;
+    font-size: 0.9rem;
+    color: #2B2E2B;
+    border-bottom: 1px solid #F1F2F0;
+    vertical-align: middle;
+}
+
+.tabla-peritos tbody tr:hover {
+    background-color: #FAFBF9;
+}
+
+.folio-link {
+    color: var(--primario);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* =========================================
    VISTAS DE AUTENTICACIÓN (Login, Recuperar, Bloqueado)
 ========================================= */
 .auth-brand-panel {
-    background-color: #384934; /* Verde oscuro institucional del panel izquierdo */
+    background-color: #384934;
     color: var(--fondo-primario);
     padding: 3.5rem 3rem;
     display: flex;
@@ -247,7 +301,6 @@ body { color: var(--muted); }
     margin: 0;
 }
 
-/* Panel Derecho (Formulario) */
 .auth-form-panel {
     background-color: var(--fondo-secundario);
     display: flex;
@@ -302,7 +355,6 @@ body { color: var(--muted); }
     box-shadow: 0 0 0 0.2rem rgba(74, 93, 69, 0.15);
 }
 
-/* Campo de contraseña con botón interno */
 .password-field {
     position: relative;
 }
@@ -318,7 +370,6 @@ body { color: var(--muted); }
     padding: 4px 8px;
 }
 
-/* Botón principal de las vistas Auth */
 .auth-submit-button {
     background-color: var(--primario);
     color: var(--fondo-primario);
