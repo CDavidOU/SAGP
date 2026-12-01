@@ -1,6 +1,5 @@
 package utez.edu.mx.sagp.service.admin.asignacionmanual;
 
-import
 import utez.edu.mx.sagp.dao.admin.asignacionmanual.AsignacionManualDao;
 import utez.edu.mx.sagp.model.admin.asignacionmanual.AsignacionManualModel;
 import utez.edu.mx.sagp.model.peritos.Perito;
