@@ -13,7 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Revisa tu correo</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/estilos.css">
 </head>
 <body class="fondo-crema" style="min-height: 100vh;">
 
@@ -26,7 +26,7 @@
 <main class="d-flex flex-column align-items-center justify-content-center p-3" style="min-height: calc(100vh - 72px);">
     <div class="w-100" style="max-width: 520px;">
         <p class="texto-verde fw-bold text-uppercase mb-1" style="font-size: 0.75rem;">Recuperación de contraseña</p>
-        <h2 class="fw-bold">Revisa tu correo</h2>
+        <h2 class="fw-bold texto-verde">Revisa tu correo</h2>
         <p class="texto-dorado">Confirmación de la operación</p>
 
         <div class="card shadow border-0 rounded-3 bg-white">

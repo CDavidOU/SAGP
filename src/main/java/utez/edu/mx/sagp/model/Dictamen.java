@@ -18,6 +18,7 @@ public class Dictamen {
     private String comentariosAdmin;      // puede estar vacío
     private LocalDateTime fechaEntrega;   // no puede estar vacío
     private LocalDateTime fechaValidacion; // puede estar vacío
+    private long tamanoArchivo;           // tamaño del PDF en bytes
 
     public Dictamen() {
 
@@ -105,6 +106,14 @@ public class Dictamen {
 
     public void setFechaValidacion(LocalDateTime fechaValidacion) {
         this.fechaValidacion = fechaValidacion;
+    }
+
+    public long getTamanoArchivo() {
+        return tamanoArchivo;
+    }
+
+    public void setTamanoArchivo(long tamanoArchivo) {
+        this.tamanoArchivo = tamanoArchivo;
     }
 
     /** Solo el nombre del archivo para mostrarlo en pantalla. */

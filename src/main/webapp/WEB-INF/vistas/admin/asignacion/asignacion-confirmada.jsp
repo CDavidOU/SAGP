@@ -36,7 +36,7 @@
 
         <div class="px-4 my-4">
             <p class="texto-verde fw-bold text-uppercase mb-1" style="font-size: 0.75rem;">Solicitudes / <span id="idSolicitud">SOL-2026-0149</span></p>
-            <h2 class="fw-bold">Asignación confirmada</h2>
+            <h2 class="fw-bold texto-verde">Asignación confirmada</h2>
             <p class="texto-dorado">Confirmación de la operación</p>
         </div>
 

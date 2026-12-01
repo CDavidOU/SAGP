@@ -1,63 +1,134 @@
 package utez.edu.mx.sagp.dao.perito.dictamenes;
 
-import utez.edu.mx.sagp.dao.perito.DatosPrueba;
 import utez.edu.mx.sagp.model.Dictamen;
+import utez.edu.mx.sagp.utils.ConexionDB;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Acceso a datos de la tabla Dictamenes.
+ * Acceso a datos de la tabla DICTAMENES (Oracle).
  */
 public class DictamenDao {
 
-    /** SELECT * FROM dictamenes WHERE id_dictamen = ? */
+    private static final String COLUMNAS =
+            "SELECT ID_DICTAMEN, ID_SOLICITUD, ID_PERITO, RUTA_ARCHIVO_PDF, OBSERVACIONES_PERITO, " +
+                    "       ESTADO_REVISION, COMENTARIOS_ADMIN, FECHA_ENTREGA, FECHA_VALIDACION, TAMANO_ARCHIVO " +
+                    "FROM DICTAMENES ";
+
     public Dictamen findById(int idDictamen) {
-        synchronized (DatosPrueba.DICTAMENES) {
-            for (Dictamen d : DatosPrueba.DICTAMENES) {
-                if (d.getIdDictamen() == idDictamen) return d;
+        String sql = COLUMNAS + "WHERE ID_DICTAMEN = ?";
+        try (Connection conn = ConexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idDictamen);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
             }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al consultar el dictamen: " + e.getMessage(), e);
         }
-        return null;
     }
 
-    /** SELECT * FROM dictamenes WHERE id_solicitud = ? AND id_perito = ? */
     public Dictamen findBySolicitudYPerito(int idSolicitud, int idPerito) {
-        synchronized (DatosPrueba.DICTAMENES) {
-            for (Dictamen d : DatosPrueba.DICTAMENES) {
-                if (d.getIdSolicitud() == idSolicitud && d.getIdPerito() == idPerito) return d;
+        String sql = COLUMNAS + "WHERE ID_SOLICITUD = ? AND ID_PERITO = ? ORDER BY FECHA_ENTREGA DESC";
+        try (Connection conn = ConexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idSolicitud);
+            ps.setInt(2, idPerito);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
             }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al consultar el dictamen del caso: " + e.getMessage(), e);
         }
-        return null;
     }
 
-    /** SELECT * FROM dictamenes WHERE id_perito = ? ORDER BY fecha_entrega DESC */
     public List<Dictamen> findByPerito(int idPerito) {
+        String sql = COLUMNAS + "WHERE ID_PERITO = ? ORDER BY FECHA_ENTREGA DESC";
         List<Dictamen> resultado = new ArrayList<>();
-        synchronized (DatosPrueba.DICTAMENES) {
-            for (Dictamen d : DatosPrueba.DICTAMENES) {
-                if (d.getIdPerito() == idPerito) resultado.add(d);
+        try (Connection conn = ConexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idPerito);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    resultado.add(mapear(rs));
+                }
             }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al consultar los dictámenes: " + e.getMessage(), e);
         }
-        resultado.sort((x, y) -> y.getFechaEntrega().compareTo(x.getFechaEntrega()));
         return resultado;
     }
 
-    /** SELECT COUNT(*) FROM dictamenes WHERE id_perito = ? */
     public int countByPerito(int idPerito) {
-        return findByPerito(idPerito).size();
+        String sql = "SELECT COUNT(*) FROM DICTAMENES WHERE ID_PERITO = ?";
+        try (Connection conn = ConexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idPerito);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al contar los dictámenes: " + e.getMessage(), e);
+        }
     }
 
-    /**
-     * INSERT INTO dictamenes (id_solicitud, id_perito, ruta_archivo_pdf, observaciones_perito,
-     *                         estado_revision, fecha_entrega) VALUES (?, ?, ?, ?, ?, ?)
-     * Devuelve el id generado (con MySQL: Statement.RETURN_GENERATED_KEYS).
-     */
+    /** Inserta el dictamen y devuelve el ID que generó Oracle. */
     public int save(Dictamen dictamen) {
-        synchronized (DatosPrueba.DICTAMENES) {
-            dictamen.setIdDictamen(DatosPrueba.siguienteIdDictamen++);
-            DatosPrueba.DICTAMENES.add(dictamen);
+        String sql = "INSERT INTO DICTAMENES (ID_SOLICITUD, ID_PERITO, RUTA_ARCHIVO_PDF, NOMBRE_ARCHIVO, " +
+                "TAMANO_ARCHIVO, OBSERVACIONES_PERITO, ESTADO_REVISION, FECHA_ENTREGA) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (Connection conn = ConexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql, new String[]{"ID_DICTAMEN"})) {
+            ps.setInt(1, dictamen.getIdSolicitud());
+            ps.setInt(2, dictamen.getIdPerito());
+            ps.setString(3, dictamen.getRutaArchivoPdf());
+            ps.setString(4, dictamen.getNombreArchivo());
+            ps.setLong(5, dictamen.getTamanoArchivo());
+            if (dictamen.getObservacionesPerito() == null) {
+                ps.setNull(6, Types.CLOB);
+            } else {
+                ps.setString(6, dictamen.getObservacionesPerito());
+            }
+            ps.setString(7, dictamen.getEstadoRevision());
+            ps.setTimestamp(8, Timestamp.valueOf(dictamen.getFechaEntrega()));
+            ps.executeUpdate();
+
+            try (ResultSet llaves = ps.getGeneratedKeys()) {
+                if (llaves.next()) {
+                    dictamen.setIdDictamen(llaves.getInt(1));
+                }
+            }
             return dictamen.getIdDictamen();
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al guardar el dictamen: " + e.getMessage(), e);
         }
+    }
+
+    private Dictamen mapear(ResultSet rs) throws SQLException {
+        Dictamen d = new Dictamen(
+                rs.getInt("ID_DICTAMEN"),
+                rs.getInt("ID_SOLICITUD"),
+                rs.getInt("ID_PERITO"),
+                rs.getString("RUTA_ARCHIVO_PDF"),
+                rs.getString("OBSERVACIONES_PERITO"),
+                rs.getString("ESTADO_REVISION"),
+                rs.getString("COMENTARIOS_ADMIN"),
+                fecha(rs.getTimestamp("FECHA_ENTREGA")),
+                fecha(rs.getTimestamp("FECHA_VALIDACION"))
+        );
+        d.setTamanoArchivo(rs.getLong("TAMANO_ARCHIVO"));
+        return d;
+    }
+
+    private static LocalDateTime fecha(Timestamp t) {
+        return t == null ? null : t.toLocalDateTime();
     }
 }

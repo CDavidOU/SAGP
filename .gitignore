@@ -37,6 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
 # Archivos locales de BD y entorno (Alan)
 src/main/resources/db.properties
 src/main/resources/Wallet_integradoranat/
