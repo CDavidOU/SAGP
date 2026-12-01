@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpSession;
  */
 public final class SesionPerito {
     public static final String ATRIBUTO = "idPerito";
-    private static final int PERITO_DE_PRUEBA = 1;
+    private static final int PERITO_DE_PRUEBA = 22;
 
     private SesionPerito() {
 

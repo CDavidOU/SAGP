@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import utez.edu.mx.sagp.model.Dictamen;
 import utez.edu.mx.sagp.service.perito.dictamenes.DictamenService;
+import utez.edu.mx.sagp.service.perito.miperfil.PerfilService;
 import utez.edu.mx.sagp.utils.SesionPerito;
 
 import java.io.IOException;
@@ -18,6 +19,7 @@ import java.io.IOException;
 @WebServlet(name = "VistaDictamen", urlPatterns = {"/vista-dictamen"})
 public class VistaDictamen extends HttpServlet {
     private final DictamenService dictamenService = new DictamenService();
+    private final PerfilService perfilService = new PerfilService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -38,6 +40,7 @@ public class VistaDictamen extends HttpServlet {
             request.setAttribute("caso", dictamenService.obtenerCaso(idPerito, dictamen.getIdSolicitud()));
             request.setAttribute("archivoDisponible", dictamenService.obtenerArchivo(dictamen) != null);
         }
+        request.setAttribute("perfil", perfilService.obtenerPerfil(idPerito));
         request.getRequestDispatcher("/WEB-INF/vistas/perito/Dictamen/VistaDictamen.jsp").forward(request, response);
     }
 }

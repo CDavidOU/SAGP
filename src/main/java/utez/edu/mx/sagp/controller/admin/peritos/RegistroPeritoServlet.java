@@ -1,4 +1,3 @@
-
 package utez.edu.mx.sagp.controller.admin.peritos;
 
 import jakarta.servlet.ServletException;
@@ -9,32 +8,34 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import utez.edu.mx.sagp.model.peritos.EspecialidadPerito;
 import utez.edu.mx.sagp.model.peritos.Perito;
-import utez.edu.mx.sagp.service.admin.peritos.PeritoService;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet("/admin/peritos/registrar")
 public class RegistroPeritoServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
-    private final PeritoService peritoService = new PeritoService();
+    private final utez.edu.mx.sagp.service.peritos.PeritoService peritoService = new utez.edu.mx.sagp.service.peritos.PeritoService();
 
-    // Mostrar formulario
     @Override
     protected void doGet(
             HttpServletRequest request,
             HttpServletResponse response
     ) throws ServletException, IOException {
 
-        request.getRequestDispatcher(
-                "/WEB-INF/vistas/admin/peritos/registrar.jsp"
-        ).forward(request, response);
+        mostrarFormulario(
+                request,
+                response,
+                new HashMap<>(),
+                new ArrayList<>()
+        );
     }
 
-    // Registrar perito
     @Override
     protected void doPost(
             HttpServletRequest request,
@@ -43,63 +44,119 @@ public class RegistroPeritoServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
+        Map<String, String> valores = new HashMap<>();
+        List<EspecialidadPerito> listaEspecialidades = new ArrayList<>();
+
         try {
 
-            // Recibir datos personales
-            String nombre = request.getParameter("nombre");
-            String correo = request.getParameter("correo");
-            String telefono = request.getParameter("telefono");
-            String estado = request.getParameter("estado");
+            // =========================================
+            // RECIBIR INFORMACIÓN PERSONAL
+            // =========================================
 
-            // Recibir materias y especialidades
-            String[] materias = request.getParameterValues("materias");
-            String[] especialidades = request.getParameterValues("especialidades");
+            String nombre = obtenerParametro(request, "nombre");
+            String apellidos = obtenerParametro(request, "apellidos");
+            String correo = obtenerParametro(request, "correo");
+            String telefono = obtenerParametro(request, "telefono");
+            String numeroCedula = obtenerParametro(request, "numeroCedula");
+            String idMunicipio = obtenerParametro(request, "idMunicipio");
+            String disponibilidad = obtenerParametro(request, "disponible");
 
-            if (materias == null || especialidades == null
-                    || materias.length != especialidades.length) {
+            valores.put("nombre", nombre);
+            valores.put("apellidos", apellidos);
+            valores.put("correo", correo);
+            valores.put("telefono", telefono);
+            valores.put("numeroCedula", numeroCedula);
+            valores.put("idMunicipio", idMunicipio);
+            valores.put("disponible", disponibilidad);
+
+            if (!"true".equals(disponibilidad)
+                    && !"false".equals(disponibilidad)) {
 
                 throw new IllegalArgumentException(
-                        "Debes agregar al menos una especialidad válida."
+                        "Selecciona una disponibilidad válida."
                 );
             }
 
-            // Crear lista de especialidades
-            List<EspecialidadPerito> listaEspecialidades =
-                    new ArrayList<>();
+            // =========================================
+            // RECIBIR MATERIAS Y ESPECIALIDADES
+            // NOMBRES REALES DEL JSP
+            // =========================================
+
+            String[] materias =
+                    request.getParameterValues("idMaterias");
+
+            String[] especialidades =
+                    request.getParameterValues("idEspecialidades");
+
+            if (materias == null || especialidades == null
+                    || materias.length == 0
+                    || materias.length != especialidades.length) {
+
+                throw new IllegalArgumentException(
+                        "Debes agregar al menos una combinación "
+                                + "de materia y especialidad."
+                );
+            }
 
             for (int i = 0; i < materias.length; i++) {
 
+                String idMateria = materias[i] != null
+                        ? materias[i].trim() : "";
+
+                String idEspecialidad = especialidades[i] != null
+                        ? especialidades[i].trim() : "";
+
+                if (idMateria.isEmpty() || idEspecialidad.isEmpty()) {
+
+                    throw new IllegalArgumentException(
+                            "Todas las combinaciones deben estar completas."
+                    );
+                }
+
+                // La primera combinación será la principal.
                 listaEspecialidades.add(
                         new EspecialidadPerito(
-                                materias[i],
-                                especialidades[i]
+                                idMateria,
+                                null,
+                                idEspecialidad,
+                                null,
+                                i == 0
                         )
                 );
             }
 
-            // Crear nuevo perito
+            // =========================================
+            // CONSTRUIR MODELO DEL PERITO
+            // =========================================
+
             Perito perito = new Perito();
 
-            perito.setNombreCompleto(nombre);
+            perito.setNombre(nombre);
+            perito.setApellidos(apellidos);
             perito.setCorreo(correo);
             perito.setTelefono(telefono);
+            perito.setNumeroCedula(numeroCedula);
+            perito.setIdMunicipio(idMunicipio);
+
+            perito.setDisponible(
+                    Boolean.parseBoolean(disponibilidad)
+            );
+
             perito.setEspecialidades(listaEspecialidades);
 
-            // Configurar disponibilidad
-            boolean disponible = !"Inactivo".equalsIgnoreCase(estado);
+            // =========================================
+            // REGISTRAR EN ORACLE
+            // =========================================
 
-            perito.setDisponible(disponible);
-
-            // Guardar mediante el Service
             boolean registrado = peritoService.registrar(perito);
 
             if (!registrado) {
-                throw new IllegalArgumentException(
+
+                throw new IllegalStateException(
                         "No fue posible registrar el perito."
                 );
             }
 
-            // Regresar a gestión
             response.sendRedirect(
                     request.getContextPath()
                             + "/admin/peritos?registro=exitoso"
@@ -109,10 +166,147 @@ public class RegistroPeritoServlet extends HttpServlet {
 
             request.setAttribute("error", e.getMessage());
 
-            request.getRequestDispatcher(
-                    "/WEB-INF/vistas/admin/peritos/registrar.jsp"
-            ).forward(request, response);
+            mostrarFormulario(
+                    request,
+                    response,
+                    valores,
+                    listaEspecialidades
+            );
 
+        } catch (IllegalStateException e) {
+
+            getServletContext().log(
+                    "Error al registrar el perito.",
+                    e
+            );
+
+            String mensaje = e.getMessage() != null
+                    && e.getMessage().contains(
+                    "No se encontró una cuenta activa"
+            )
+                    ? e.getMessage()
+                    : "No fue posible registrar el perito. "
+                    + "Verifica la información e inténtalo nuevamente.";
+
+            request.setAttribute("error", mensaje);
+
+            mostrarFormulario(
+                    request,
+                    response,
+                    valores,
+                    listaEspecialidades
+            );
         }
+    }
+
+    // =============================================
+    // CARGAR CATÁLOGOS Y MOSTRAR FORMULARIO
+    // =============================================
+
+    private void mostrarFormulario(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Map<String, String> valores,
+            List<EspecialidadPerito> combinaciones
+    ) throws ServletException, IOException {
+
+        try {
+
+            List<Map<String, Object>> materias =
+                    peritoService.obtenerMaterias();
+
+            List<Map<String, Object>> especialidades =
+                    peritoService.obtenerEspecialidades();
+
+            List<Map<String, Object>> municipios =
+                    peritoService.obtenerMunicipios();
+
+            request.setAttribute("materias", materias);
+            request.setAttribute("especialidades", especialidades);
+            request.setAttribute("municipios", municipios);
+
+            // Recuperar nombres para conservar las combinaciones
+            // cuando exista un error de validación.
+
+            for (EspecialidadPerito combinacion : combinaciones) {
+
+                for (Map<String, Object> materia : materias) {
+
+                    if (combinacion.getIdMateria().equals(
+                            String.valueOf(materia.get("idMateria"))
+                    )) {
+
+                        combinacion.setMateria(
+                                String.valueOf(materia.get("nombre"))
+                        );
+
+                        break;
+                    }
+                }
+
+                for (Map<String, Object> especialidad : especialidades) {
+
+                    if (combinacion.getIdEspecialidad().equals(
+                            String.valueOf(
+                                    especialidad.get("idEspecialidad")
+                            )
+                    )) {
+
+                        combinacion.setEspecialidad(
+                                String.valueOf(especialidad.get("nombre"))
+                        );
+
+                        break;
+                    }
+                }
+            }
+
+        } catch (RuntimeException e) {
+
+            getServletContext().log(
+                    "Error al cargar los catálogos de peritos.",
+                    e
+            );
+
+            if (request.getAttribute("error") == null) {
+                request.setAttribute(
+                        "error",
+                        "No fue posible cargar los catálogos. "
+                                + "Intenta nuevamente."
+                );
+            }
+
+            request.setAttribute("materias", new ArrayList<>());
+            request.setAttribute("especialidades", new ArrayList<>());
+            request.setAttribute("municipios", new ArrayList<>());
+        }
+
+        request.setAttribute(
+                "valoresFormulario",
+                valores != null ? valores : new HashMap<>()
+        );
+
+        request.setAttribute(
+                "combinacionesSeleccionadas",
+                combinaciones != null ? combinaciones : new ArrayList<>()
+        );
+
+        request.getRequestDispatcher(
+                "/WEB-INF/vistas/admin/peritos/registrar.jsp"
+        ).forward(request, response);
+    }
+
+    // =============================================
+    // OBTENER PARÁMETROS LIMPIOS
+    // =============================================
+
+    private String obtenerParametro(
+            HttpServletRequest request,
+            String nombre
+    ) {
+
+        String valor = request.getParameter(nombre);
+
+        return valor != null ? valor.trim() : "";
     }
 }

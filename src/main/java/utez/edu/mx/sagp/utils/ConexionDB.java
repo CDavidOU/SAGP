@@ -23,7 +23,9 @@ public class ConexionDB {
             props.load(input);
             Class.forName(props.getProperty("db.driver"));
 
-            String walletDir = props.getProperty("db.wallet.dir", "wallet");
+            // Ajusta "db.wallet" si en tu db.properties la propiedad tiene otro nombre (ej. db.walletDir)
+            String walletDir = props.getProperty("db.wallet", "Wallet_integradoranat");
+
             URL walletUrl = ConexionDB.class.getClassLoader().getResource(walletDir);
             if (walletUrl == null) {
                 throw new RuntimeException("No se encontró la carpeta '" + walletDir + "' dentro de resources.");

@@ -1,4 +1,3 @@
-
 package utez.edu.mx.sagp.controller.admin.peritos;
 
 import jakarta.servlet.ServletException;
@@ -9,11 +8,12 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import utez.edu.mx.sagp.model.peritos.Perito;
 import utez.edu.mx.sagp.model.peritos.EspecialidadPerito;
-import utez.edu.mx.sagp.service.admin.peritos.PeritoService;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @WebServlet("/admin/peritos/perfil")
@@ -21,7 +21,11 @@ public class PerfilPeritoServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
-    private final PeritoService peritoService = new PeritoService();
+    private final utez.edu.mx.sagp.service.peritos.PeritoService peritoService = new utez.edu.mx.sagp.service.peritos.PeritoService();
+
+    // =============================================
+    // MOSTRAR PERFIL
+    // =============================================
 
     @Override
     protected void doGet(
@@ -31,6 +35,10 @@ public class PerfilPeritoServlet extends HttpServlet {
 
         cargarPerfil(request, response);
     }
+
+    // =============================================
+    // PROCESAR ACCIONES
+    // =============================================
 
     @Override
     protected void doPost(
@@ -44,121 +52,272 @@ public class PerfilPeritoServlet extends HttpServlet {
         String accion = request.getParameter("accion");
 
         if (id == null || id.trim().isEmpty()) {
-            response.sendRedirect(request.getContextPath() + "/admin/peritos");
+            response.sendRedirect(
+                    request.getContextPath() + "/admin/peritos"
+            );
             return;
         }
 
+        Perito perito = null;
+
         try {
 
-            Optional<Perito> resultado = peritoService.obtenerPorId(id);
+            Optional<Perito> resultado =
+                    peritoService.obtenerPorId(id);
 
             if (resultado.isEmpty()) {
-                response.sendError(HttpServletResponse.SC_NOT_FOUND,
-                        "No se encontró el perito.");
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "No se encontró el perito solicitado."
+                );
                 return;
             }
 
-            Perito perito = resultado.get();
+            perito = resultado.get();
 
-            // Cambiar disponibilidad
-            if ("estado".equals(accion)) {
+            // =====================================
+            // 1. ACTUALIZAR INFORMACIÓN
+            // =====================================
 
-                String[] estados = request.getParameterValues("disponible");
-                boolean disponible = false;
+            if ("actualizar".equals(accion)) {
 
-                if (estados != null) {
-                    for (String estado : estados) {
-                        if ("true".equals(estado)) {
-                            disponible = true;
-                        }
-                    }
-                }
+                actualizarInformacion(request, perito);
 
-                peritoService.cambiarDisponibilidad(id, disponible);
+                boolean actualizado =
+                        peritoService.actualizar(perito);
 
-            } else {
-
-                // Actualizar información personal
-                String nombre = request.getParameter("nombre");
-                String apellidos = request.getParameter("apellidos");
-                String correo = request.getParameter("correo");
-                String telefono = request.getParameter("telefono");
-
-                if (nombre == null || nombre.trim().isEmpty()
-                        || apellidos == null || apellidos.trim().isEmpty()) {
-                    throw new IllegalArgumentException(
-                            "El nombre y los apellidos son obligatorios.");
-                }
-
-                if (correo == null || correo.trim().isEmpty()) {
-                    throw new IllegalArgumentException(
-                            "El correo electrónico es obligatorio.");
-                }
-
-                // Recibir especialidades
-                String[] materias = request.getParameterValues("materias");
-                String[] especialidades =
-                        request.getParameterValues("especialidades");
-
-                if (materias == null || especialidades == null
-                        || materias.length == 0
-                        || materias.length != especialidades.length) {
-                    throw new IllegalArgumentException(
-                            "Agrega al menos una combinación de materia y especialidad.");
-                }
-
-                List<EspecialidadPerito> listaEspecialidades =
-                        new ArrayList<>();
-
-                for (int i = 0; i < materias.length; i++) {
-
-                    if (materias[i] == null || materias[i].trim().isEmpty()
-                            || especialidades[i] == null
-                            || especialidades[i].trim().isEmpty()) {
-                        throw new IllegalArgumentException(
-                                "Todas las combinaciones deben estar completas.");
-                    }
-
-                    listaEspecialidades.add(
-                            new EspecialidadPerito(
-                                    materias[i].trim(),
-                                    especialidades[i].trim()
-                            )
+                if (!actualizado) {
+                    throw new IllegalStateException(
+                            "No fue posible actualizar la información."
                     );
                 }
 
-                perito.setNombreCompleto(
-                        nombre.trim() + " " + apellidos.trim()
+                response.sendRedirect(
+                        request.getContextPath()
+                                + "/admin/peritos/perfil?id=" + id
+                                + "&actualizado=true"
                 );
 
-                perito.setCorreo(correo.trim());
-                perito.setTelefono(
-                        telefono != null ? telefono.trim() : ""
-                );
-
-                perito.setEspecialidades(listaEspecialidades);
-
-                boolean actualizado = peritoService.actualizar(perito);
-
-                if (!actualizado) {
-                    throw new IllegalArgumentException(
-                            "No fue posible actualizar el perito. "
-                                    + "Verifica que el correo no esté duplicado.");
-                }
+                return;
             }
 
-            response.sendRedirect(
-                    request.getContextPath()
-                            + "/admin/peritos/perfil?id=" + id
-                            + "&actualizado=true"
+            // =====================================
+            // 2. ACTUALIZAR ESTADO DE CUENTA
+            // =====================================
+
+            if ("actualizarEstadoCuenta".equals(accion)) {
+
+                boolean activo = "true".equals(
+                        request.getParameter("activo")
+                );
+
+                boolean actualizado =
+                        peritoService.cambiarEstadoCuenta(id, activo);
+
+                if (!actualizado) {
+                    throw new IllegalStateException(
+                            "No fue posible actualizar el estado de la cuenta."
+                    );
+                }
+
+                response.sendRedirect(
+                        request.getContextPath()
+                                + "/admin/peritos/perfil?id=" + id
+                                + "&estadoActualizado=true"
+                );
+
+                return;
+            }
+
+            // =====================================
+            // 3. ACTUALIZAR DISPONIBILIDAD
+            // =====================================
+
+            if ("actualizarDisponibilidad".equals(accion)) {
+
+                boolean disponible = "true".equals(
+                        request.getParameter("disponible")
+                );
+
+                boolean actualizado =
+                        peritoService.cambiarDisponibilidad(
+                                id,
+                                disponible
+                        );
+
+                if (!actualizado) {
+                    throw new IllegalStateException(
+                            "No fue posible actualizar la disponibilidad."
+                    );
+                }
+
+                response.sendRedirect(
+                        request.getContextPath()
+                                + "/admin/peritos/perfil?id=" + id
+                                + "&estadoActualizado=true"
+                );
+
+                return;
+            }
+
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "La acción solicitada no es válida."
             );
 
         } catch (IllegalArgumentException e) {
 
             request.setAttribute("error", e.getMessage());
-            cargarPerfil(request, response);
+
+            mostrarPerfil(
+                    request,
+                    response,
+                    perito
+            );
+
+        } catch (RuntimeException e) {
+
+            getServletContext().log(
+                    "Error al procesar el perfil del perito: " + id,
+                    e
+            );
+
+            request.setAttribute(
+                    "error",
+                    "Ocurrió un error al guardar los cambios. "
+                            + "Verifica la información e inténtalo nuevamente."
+            );
+
+            mostrarPerfil(
+                    request,
+                    response,
+                    perito
+            );
         }
     }
+
+    // =============================================
+    // ACTUALIZAR INFORMACIÓN PERSONAL
+    // =============================================
+
+    private void actualizarInformacion(
+            HttpServletRequest request,
+            Perito perito
+    ) {
+
+        String nombre = obtenerParametro(request, "nombre");
+        String apellidos = obtenerParametro(request, "apellidos");
+        String correo = obtenerParametro(request, "correo");
+        String telefono = obtenerParametro(request, "telefono");
+        String numeroCedula = obtenerParametro(request, "numeroCedula");
+        String idMunicipio = obtenerParametro(request, "idMunicipio");
+
+        if (nombre.isEmpty() || apellidos.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "El nombre y los apellidos son obligatorios."
+            );
+        }
+
+        if (correo.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "El correo electrónico es obligatorio."
+            );
+        }
+
+        // =====================================
+        // RECIBIR ESPECIALIDADES
+        // NOMBRES REALES DEL JSP
+        // =====================================
+
+        String[] materias =
+                request.getParameterValues("idMaterias");
+
+        String[] especialidades =
+                request.getParameterValues("idEspecialidades");
+
+        if (materias == null || especialidades == null
+                || materias.length == 0
+                || materias.length != especialidades.length) {
+
+            throw new IllegalArgumentException(
+                    "Debes conservar al menos una combinación "
+                            + "de materia y especialidad."
+            );
+        }
+
+        // Conservar la especialidad principal actual.
+        String idPrincipalAnterior = null;
+
+        for (EspecialidadPerito actual : perito.getEspecialidades()) {
+
+            if (actual.isEsPrincipal()) {
+                idPrincipalAnterior = actual.getIdEspecialidad();
+                break;
+            }
+        }
+
+        List<EspecialidadPerito> listaEspecialidades =
+                new ArrayList<>();
+
+        for (int i = 0; i < materias.length; i++) {
+
+            String idMateria = materias[i] != null
+                    ? materias[i].trim() : "";
+
+            String idEspecialidad = especialidades[i] != null
+                    ? especialidades[i].trim() : "";
+
+            if (idMateria.isEmpty() || idEspecialidad.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Todas las combinaciones deben estar completas."
+                );
+            }
+
+            boolean principal = idPrincipalAnterior != null
+                    && idPrincipalAnterior.equals(idEspecialidad);
+
+            listaEspecialidades.add(
+                    new EspecialidadPerito(
+                            idMateria,
+                            null,
+                            idEspecialidad,
+                            null,
+                            principal
+                    )
+            );
+        }
+
+        // Si la especialidad principal anterior fue eliminada,
+        // la primera combinación será la principal.
+        boolean existePrincipal = false;
+
+        for (EspecialidadPerito esp : listaEspecialidades) {
+            if (esp.isEsPrincipal()) {
+                existePrincipal = true;
+                break;
+            }
+        }
+
+        if (!existePrincipal) {
+            listaEspecialidades.get(0).setEsPrincipal(true);
+        }
+
+        // =====================================
+        // ACTUALIZAR MODELO
+        // =====================================
+
+        perito.setNombre(nombre);
+        perito.setApellidos(apellidos);
+        perito.setCorreo(correo);
+        perito.setTelefono(telefono);
+        perito.setNumeroCedula(numeroCedula);
+        perito.setIdMunicipio(idMunicipio);
+        perito.setEspecialidades(listaEspecialidades);
+    }
+
+    // =============================================
+    // CARGAR PERFIL DESDE ORACLE
+    // =============================================
 
     private void cargarPerfil(
             HttpServletRequest request,
@@ -174,7 +333,8 @@ public class PerfilPeritoServlet extends HttpServlet {
             return;
         }
 
-        Optional<Perito> resultado = peritoService.obtenerPorId(id);
+        Optional<Perito> resultado =
+                peritoService.obtenerPorId(id);
 
         if (resultado.isEmpty()) {
             response.sendError(
@@ -184,10 +344,85 @@ public class PerfilPeritoServlet extends HttpServlet {
             return;
         }
 
-        request.setAttribute("perito", resultado.get());
+        mostrarPerfil(
+                request,
+                response,
+                resultado.get()
+        );
+    }
 
-        request.getRequestDispatcher(
-                "/WEB-INF/vistas/admin/peritos/perfil.jsp"
-        ).forward(request, response);
+    // =============================================
+    // CARGAR CATÁLOGOS Y MOSTRAR JSP
+    // =============================================
+
+    private void mostrarPerfil(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Perito perito
+    ) throws ServletException, IOException {
+
+        try {
+
+            if (perito == null) {
+                response.sendRedirect(
+                        request.getContextPath() + "/admin/peritos"
+                );
+                return;
+            }
+
+            request.setAttribute("perito", perito);
+
+            request.setAttribute(
+                    "materias",
+                    peritoService.obtenerMaterias()
+            );
+
+            request.setAttribute(
+                    "especialidades",
+                    peritoService.obtenerEspecialidades()
+            );
+
+            request.setAttribute(
+                    "municipios",
+                    peritoService.obtenerMunicipios()
+            );
+
+            // El historial se conectará cuando esté disponible
+            // el DAO correspondiente a las asignaciones.
+            request.setAttribute(
+                    "historialAsignaciones",
+                    new ArrayList<>()
+            );
+
+            request.getRequestDispatcher(
+                    "/WEB-INF/vistas/admin/peritos/perfil.jsp"
+            ).forward(request, response);
+
+        } catch (RuntimeException e) {
+
+            getServletContext().log(
+                    "Error al cargar los datos del perfil.",
+                    e
+            );
+
+            response.sendError(
+                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                    "No fue posible cargar el perfil del perito."
+            );
+        }
+    }
+
+    // =============================================
+    // OBTENER PARÁMETROS
+    // =============================================
+
+    private String obtenerParametro(
+            HttpServletRequest request,
+            String nombre
+    ) {
+
+        String valor = request.getParameter(nombre);
+
+        return valor != null ? valor.trim() : "";
     }
 }
