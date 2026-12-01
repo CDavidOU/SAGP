@@ -29,7 +29,7 @@
 
         <div class="px-4 my-4">
             <p class="texto-verde fw-bold text-uppercase mb-1" style="font-size: 0.75rem;">Solicitudes / <span id="idSolicitud"></span></p>
-            <h2 class="fw-bold" id="titulo">Asignación automática</h2>
+            <h2 class="fw-bold texto-verde" id="titulo">Asignación automática</h2>
             <p class="texto-dorado" id="subtitulo">Primero menor carga; en caso de empate, orden alfabético por nombre y apellidos.</p>
         </div>
 
