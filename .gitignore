@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Conexion a BD (no subir) ###
+src/main/resources/db.properties
+src/main/resources/Wallet_integradoranat/

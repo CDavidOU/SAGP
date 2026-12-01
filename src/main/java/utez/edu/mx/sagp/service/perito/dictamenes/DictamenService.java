@@ -23,7 +23,7 @@ import java.util.List;
  */
 public class DictamenService {
 
-    /** Valores de estadoRevision / estado de solicitud. SUPUESTO: acordar los textos con el equipo. */
+    /** Valores de estadoRevision / estado de solicitud*/
     public static final String ESTADO_REVISION_ENTREGADO = "Entregado";
     public static final String ESTADO_SOLICITUD_ENTREGADA = "DICTAMEN_ENTREGADO";
 
@@ -101,6 +101,7 @@ public class DictamenService {
 
         Dictamen dictamen = new Dictamen(0, idSolicitud, idPerito, nombreArchivo,
                 obs.isEmpty() ? null : obs, ESTADO_REVISION_ENTREGADO, null, ahora, null);
+        dictamen.setTamanoArchivo(tamano);
         dictamenDao.save(dictamen);
 
         // Con MySQL estas tres operaciones deben ir en una transacción (commit/rollback).

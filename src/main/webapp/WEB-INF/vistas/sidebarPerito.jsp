@@ -1,4 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
 <aside class="menu d-flex flex-column border-end" style="width:250px; height: 100vh; position: sticky; top: 0; background-color: #4A5D45">
 
@@ -31,8 +33,16 @@
         <p class="texto-crema mx-3 mb-4" style="font-size: 0.75rem; line-height: 1.2; opacity: 0.8;">Todos los municipios<br>de Morelos</p>
 
         <div class="d-flex align-items-center m-3">
-            <div class="rounded-circle d-flex justify-content-center align-items-center circulo-iniciales">LH</div>
-            <span class="ms-2 texto-crema" style="font-size: 0.85rem; font-weight: 500;">Lucía Hernández</span>
+            <c:choose>
+                <c:when test="${not empty perfil}">
+                    <div class="rounded-circle d-flex justify-content-center align-items-center circulo-iniciales">${fn:substring(perfil.nombre, 0, 1)}${fn:substring(perfil.apellidoPaterno, 0, 1)}</div>
+                    <span class="ms-2 texto-crema" style="font-size: 0.85rem; font-weight: 500;"><c:out value="${perfil.nombre} ${perfil.apellidoPaterno}"/></span>
+                </c:when>
+                <c:otherwise>
+                    <div class="rounded-circle d-flex justify-content-center align-items-center circulo-iniciales">P</div>
+                    <span class="ms-2 texto-crema" style="font-size: 0.85rem; font-weight: 500;">Perito</span>
+                </c:otherwise>
+            </c:choose>
         </div>
         <a href="${pageContext.request.contextPath}/login" class="btn btn-secundario w-100 mx-3 mb-3" style="width: 90% !important; border-radius: 8px; font-size: 0.9rem;">Cerrar sesión</a>
     </div>
