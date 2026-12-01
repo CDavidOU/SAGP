@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -29,25 +30,39 @@
             <h2 class="fw-bold text-dark mt-2 mb-1">Asignación y reasignación manual</h2>
             <p class="texto-muted mb-4">Gestiona solicitudes de audiencias y elige un perito activo compatible.</p>
 
+            <c:if test="${not empty mensaje}">
+                <div class="alert alert-success mb-3">${mensaje}</div>
+            </c:if>
+            <c:if test="${not empty error}">
+                <div class="alert alert-danger mb-3">${error}</div>
+            </c:if>
+
             <!-- Filtros: Buscar solicitud y Estado -->
-            <div class="row g-3 mb-4">
+            <form method="get" action="${pageContext.request.contextPath}/asignaciones-manuales" class="row g-3 mb-4">
                 <div class="col-md-7">
                     <label for="buscarSolicitud" class="form-label fw-bold text-dark" style="font-size: 0.85rem;">Buscar solicitud</label>
-                    <input type="text" id="buscarSolicitud" class="form-control bg-white py-2"
+                    <input type="text" id="buscarSolicitud" name="q" value="${q}"
+                           class="form-control bg-white py-2"
                            style="border: 1px solid #E2E0D8; border-radius: 8px;"
                            placeholder="Folio, expediente o juzgado" onkeyup="filtrarSolicitudes()">
                 </div>
                 <div class="col-md-5">
                     <label for="filtroEstado" class="form-label fw-bold text-dark" style="font-size: 0.85rem;">Estado</label>
-                    <select id="filtroEstado" class="form-select bg-white py-2"
+                    <select id="filtroEstado" name="estado" class="form-select bg-white py-2"
                             style="border: 1px solid #E2E0D8; border-radius: 8px;"
-                            onchange="filtrarSolicitudes()">
-                        <option value="todos" selected>Por asignar y en proceso</option>
-                        <option value="Por asignar">Por asignar</option>
-                        <option value="En proceso">En proceso</option>
+                            onchange="this.form.submit()">
+                        <option value="POR_ASIGNAR_Y_EN_PROCESO" ${estadoSeleccionado == 'POR_ASIGNAR_Y_EN_PROCESO' ? 'selected' : ''}>
+                            Por asignar y en proceso
+                        </option>
+                        <option value="POR_ASIGNAR" ${estadoSeleccionado == 'POR_ASIGNAR' ? 'selected' : ''}>
+                            Por asignar
+                        </option>
+                        <option value="EN_PROCESO" ${estadoSeleccionado == 'EN_PROCESO' ? 'selected' : ''}>
+                            En proceso
+                        </option>
                     </select>
                 </div>
-            </div>
+            </form>
 
             <!-- Alerta informativa -->
             <div class="alerta-verde p-3 mb-4">
@@ -67,52 +82,67 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr class="fila-solicitud" data-estado="Por asignar">
-                        <td class="ps-3 py-3">
-                            <div class="texto-verde fw-bold">SOL-2026-0149 · Temixco</div>
-                            <small class="texto-muted">EXP-482/2026 · Por asignar</small>
-                        </td>
-                        <td class="fw-semibold texto">Civil / Valuación</td>
-                        <td class="texto">Sin asignar</td>
-                        <td>
-                            <a href="${pageContext.request.contextPath}/seleccionar-perito?folio=SOL-2026-0149"
-                               class="text-decoration-none texto-verde fw-bold">Asignar perito</a>
-                        </td>
-                    </tr>
-                    <tr class="fila-solicitud" data-estado="En proceso">
-                        <td class="ps-3 py-3">
-                            <div class="texto-verde fw-bold">SOL-2026-0148 · Cuernavaca</div>
-                            <small class="texto-muted">EXP-391/2026 · En proceso</small>
-                        </td>
-                        <td class="fw-semibold texto">Familiar / Psicología</td>
-                        <td class="texto">Lucía Hernández</td>
-                        <td>
-                            <a href="${pageContext.request.contextPath}/reasignacion-manual?folio=SOL-2026-0148"
-                               class="text-decoration-none texto-verde fw-bold">Reasignar perito</a>
-                        </td>
-                    </tr>
-                    <tr class="fila-solicitud" data-estado="Por asignar">
-                        <td class="ps-3 py-3">
-                            <div class="texto-verde fw-bold">SOL-2026-0150 · E. Zapata</div>
-                            <small class="texto-muted">EXP-492/2026 · Por asignar</small>
-                        </td>
-                        <td class="fw-semibold texto">Familiar / Trabajo social</td>
-                        <td class="texto">Sin asignar</td>
-                        <td>
-                            <a href="${pageContext.request.contextPath}/seleccionar-perito?folio=SOL-2026-0150"
-                               class="text-decoration-none texto-verde fw-bold">Asignar perito</a>
-                        </td>
-                    </tr>
+                    <c:set var="primeraSinAsignar" value="" />
+                    <c:set var="primeraAsignada" value="" />
+
+                    <c:forEach var="s" items="${solicitudes}">
+                        <c:if test="${not s.tienePerito and empty primeraSinAsignar}">
+                            <c:set var="primeraSinAsignar" value="${s}" />
+                        </c:if>
+                        <c:if test="${s.tienePerito and empty primeraAsignada}">
+                            <c:set var="primeraAsignada" value="${s}" />
+                        </c:if>
+
+                        <tr class="fila-solicitud" data-estado="${s.estado}">
+                            <td class="ps-3 py-3">
+                                <div class="texto-verde fw-bold">${s.folio} · ${s.municipio}</div>
+                                <small class="texto-muted">
+                                        ${s.numeroExpediente} · ${s.estado == 'POR_ASIGNAR' ? 'Por asignar' : 'En proceso'}
+                                </small>
+                            </td>
+                            <td class="fw-semibold texto">${s.especialidad}</td>
+                            <td class="texto">
+                                <c:choose>
+                                    <c:when test="${s.tienePerito}">${s.peritoActualLabel}</c:when>
+                                    <c:otherwise>Sin asignar</c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${s.tienePerito}">
+                                        <a href="${pageContext.request.contextPath}/reasignacion-manual?idSolicitud=${s.idSolicitud}&folio=${s.folio}"
+                                           class="text-decoration-none texto-verde fw-bold">Reasignar perito</a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <a href="${pageContext.request.contextPath}/seleccionar-perito?idSolicitud=${s.idSolicitud}&folio=${s.folio}"
+                                           class="text-decoration-none texto-verde fw-bold">Asignar perito</a>
+                                    </c:otherwise>
+                                </c:choose>
+                            </td>
+                        </tr>
+                    </c:forEach>
+
+                    <c:if test="${empty solicitudes}">
+                        <tr>
+                            <td colspan="4" class="text-center texto-muted py-4">
+                                No hay solicitudes disponibles para este filtro.
+                            </td>
+                        </tr>
+                    </c:if>
                     </tbody>
                 </table>
             </div>
 
             <!-- Botones de acción rápida -->
             <div class="d-flex gap-2 mb-3">
-                <a href="${pageContext.request.contextPath}/Seleccionar-Perito"
-                   class="btn btn-primario px-4 py-2 rounded-2">Asignar SOL-2026-0149</a>
-                <a href="${pageContext.request.contextPath}/reasignacion-manual"
-                   class="btn btn-secundario px-4 py-2 rounded-2">Reasignar SOL-2026-0148</a>
+                <c:if test="${not empty primeraSinAsignar}">
+                    <a href="${pageContext.request.contextPath}/seleccionar-perito?idSolicitud=${primeraSinAsignar.idSolicitud}&folio=${primeraSinAsignar.folio}"
+                       class="btn btn-primario px-4 py-2 rounded-2">Asignar ${primeraSinAsignar.folio}</a>
+                </c:if>
+                <c:if test="${not empty primeraAsignada}">
+                    <a href="${pageContext.request.contextPath}/reasignacion-manual?idSolicitud=${primeraAsignada.idSolicitud}&folio=${primeraAsignada.folio}"
+                       class="btn btn-secundario px-4 py-2 rounded-2">Reasignar ${primeraAsignada.folio}</a>
+                </c:if>
             </div>
 
             <p class="texto-muted mb-0" style="font-size: 0.85rem;">Las solicitudes finalizadas se consultan en el historial; no se reasignan.</p>
@@ -131,7 +161,7 @@
             const contenido = fila.textContent.toLowerCase();
             const estadoFila = fila.getAttribute('data-estado');
             const coincideTexto = contenido.includes(texto);
-            const coincideEstado = (estado === 'todos' || estadoFila === estado);
+            const coincideEstado = (estado === 'POR_ASIGNAR_Y_EN_PROCESO' || estadoFila === estado);
 
             fila.style.display = (coincideTexto && coincideEstado) ? '' : 'none';
         });
