@@ -1,5 +1,5 @@
 
-package utez.edu.mx.sagp.service.peritos;
+package utez.edu.mx.sagp.service.admin.peritos;
 
 import utez.edu.mx.sagp.dao.peritos.PeritoDao;
 import utez.edu.mx.sagp.model.peritos.EspecialidadPerito;

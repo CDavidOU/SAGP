@@ -7,7 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import utez.edu.mx.sagp.model.peritos.Perito;
-import utez.edu.mx.sagp.service.peritos.PeritoService;
+import utez.edu.mx.sagp.service.admin.peritos.PeritoService;
 
 import java.io.IOException;
 import java.util.List;
